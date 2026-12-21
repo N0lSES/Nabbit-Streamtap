@@ -59,6 +59,9 @@ int wmain (int argc, wchar_t** argv)
 
 		Theme theme;
 		const bool all = theme.load (blobs, {logo.data (), logo.size ()});
+		for (size_t i = 0; i < data.size (); ++i)
+			std::printf ("font file %zu: %zu bytes\n", i, data[i].size ());
+		std::printf ("%ls", theme.report.c_str ());
 		std::printf ("fonts and logo loaded: %s (mono %d, display %d, pixel %d, logo %d)\n", all ? "yes" : "NO", !!theme.mono,
 		             !!theme.display, !!theme.pixel, !!theme.logo);
 		if (!all)

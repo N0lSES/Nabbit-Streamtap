@@ -39,6 +39,7 @@ public:
 	std::unique_ptr<Gdiplus::FontFamily> mono, display, pixel; // null = fall back to Consolas / Segoe UI
 	std::unique_ptr<Gdiplus::Bitmap> logo;
 	IStream* logoStream = nullptr;
+	std::wstring report; // what loading found, for the test program
 
 	// Families with fallbacks.
 	const Gdiplus::FontFamily& monoFamily () const;

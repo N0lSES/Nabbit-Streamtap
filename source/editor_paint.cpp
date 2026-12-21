@@ -191,7 +191,11 @@ bool Theme::load (const std::vector<Blob>& fonts, Blob logoPng)
 {
 	for (const Blob& b : fonts)
 		if (b.data && b.size)
-			collection.AddMemoryFont (b.data, (INT)b.size);
+		{
+			const Status st = collection.AddMemoryFont (b.data, (INT)b.size);
+			report += L"add " + std::to_wstring (b.size) + L" bytes: status " + std::to_wstring ((int)st) +
+			          L", families now " + std::to_wstring (collection.GetFamilyCount ()) + L"\n";
+		}
 
 	const INT count = collection.GetFamilyCount ();
 	std::vector<FontFamily> fams ((size_t)std::max (count, 0));
@@ -203,6 +207,7 @@ bool Theme::load (const std::vector<Blob>& fonts, Blob logoPng)
 		WCHAR name[LF_FACESIZE] = {};
 		fams[(size_t)i].GetFamilyName (name);
 		const std::wstring n (name);
+		report += L"family: \"" + n + L"\"\n";
 		auto take = [&] { return std::unique_ptr<FontFamily> (fams[(size_t)i].Clone ()); };
 		if (n == L"Space Mono")
 			mono = take ();
