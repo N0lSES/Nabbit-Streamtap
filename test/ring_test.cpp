@@ -68,7 +68,7 @@ static void driftRun (double drift, size_t block)
 			{
 				L[i] = (float)std::sin (phase); // 100 Hz sine: jumps between samples stay tiny
 				R[i] = -L[i];
-				phase += 2 * M_PI * 100 / sr;
+				phase += 2 * 3.14159265358979 * 100 / sr;
 			}
 			ring.push (L.data (), R.data (), block);
 			tWrite += writePeriod;
