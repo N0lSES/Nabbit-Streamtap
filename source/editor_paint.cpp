@@ -190,31 +190,33 @@ Theme::~Theme ()
 bool Theme::load (const std::vector<Blob>& fonts, Blob logoPng)
 {
 	for (const Blob& b : fonts)
-		if (b.data && b.size)
-		{
-			const Status st = collection.AddMemoryFont (b.data, (INT)b.size);
-			report += L"add " + std::to_wstring (b.size) + L" bytes: status " + std::to_wstring ((int)st) +
-			          L", families now " + std::to_wstring (collection.GetFamilyCount ()) + L"\n";
-		}
-
-	const INT count = collection.GetFamilyCount ();
-	std::vector<FontFamily> fams ((size_t)std::max (count, 0));
-	INT found = 0;
-	if (count > 0)
-		collection.GetFamilies (count, fams.data (), &found);
-	for (INT i = 0; i < found; ++i)
 	{
+		if (!b.data || !b.size)
+			continue;
+		auto pfc = std::make_unique<PrivateFontCollection> ();
+		const Status st = pfc->AddMemoryFont (b.data, (INT)b.size);
+		FontFamily fam;
+		INT found = 0;
+		if (st == Ok && pfc->GetFamilyCount () > 0)
+			pfc->GetFamilies (1, &fam, &found);
 		WCHAR name[LF_FACESIZE] = {};
-		fams[(size_t)i].GetFamilyName (name);
+		if (found == 1)
+			fam.GetFamilyName (name);
 		const std::wstring n (name);
-		report += L"family: \"" + n + L"\"\n";
-		auto take = [&] { return std::unique_ptr<FontFamily> (fams[(size_t)i].Clone ()); };
+		report += L"font " + std::to_wstring (b.size) + L" bytes: status " + std::to_wstring ((int)st) + L", family \"" + n +
+		          L"\"\n";
+		if (found != 1)
+			continue;
+		std::unique_ptr<FontFamily>* slot = nullptr;
 		if (n == L"Space Mono")
-			mono = take ();
+			slot = fam.IsStyleAvailable (FontStyleRegular) && !mono ? &mono : &monoBold;
 		else if (n == L"Michroma")
-			display = take ();
+			slot = &display;
 		else if (n == L"Silkscreen")
-			pixel = take ();
+			slot = &pixel;
+		if (slot)
+			slot->reset (fam.Clone ());
+		collections.push_back (std::move (pfc));
 	}
 	fallbackMono = std::make_unique<FontFamily> (L"Consolas");
 	if (fallbackMono->GetLastStatus () != Ok)
@@ -233,10 +235,11 @@ bool Theme::load (const std::vector<Blob>& fonts, Blob logoPng)
 				logo.reset ();
 		}
 	}
-	return mono && display && pixel && logo;
+	return mono && monoBold && display && pixel && logo;
 }
 
 const FontFamily& Theme::monoFamily () const { return mono ? *mono : *fallbackMono; }
+const FontFamily& Theme::monoBoldFamily () const { return monoBold ? *monoBold : monoFamily (); }
 const FontFamily& Theme::displayFamily () const { return display ? *display : *fallbackSans; }
 const FontFamily& Theme::pixelFamily () const { return pixel ? *pixel : (mono ? *mono : *fallbackMono); }
 
@@ -263,7 +266,7 @@ void paint (Graphics& g, const Theme& th, const ViewModel& m)
 
 	Font mono9 (&th.monoFamily (), 9.5f, FontStyleRegular, UnitPixel);
 	Font mono8 (&th.monoFamily (), 8.5f, FontStyleRegular, UnitPixel);
-	Font monoBold (&th.monoFamily (), 13.0f, FontStyleBold, UnitPixel);
+	Font monoBold (&th.monoBoldFamily (), 13.0f, FontStyleBold, UnitPixel);
 	Font display (&th.displayFamily (), 15.0f, FontStyleRegular, UnitPixel);
 	Font pixel (&th.pixelFamily (), 8.0f, FontStyleRegular, UnitPixel);
 

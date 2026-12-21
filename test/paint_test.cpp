@@ -62,7 +62,7 @@ int wmain (int argc, wchar_t** argv)
 		for (size_t i = 0; i < data.size (); ++i)
 			std::printf ("font file %zu: %zu bytes\n", i, data[i].size ());
 		std::printf ("%ls", theme.report.c_str ());
-		std::printf ("fonts and logo loaded: %s (mono %d, display %d, pixel %d, logo %d)\n", all ? "yes" : "NO", !!theme.mono,
+		std::printf ("fonts and logo loaded: %s (mono %d, bold %d, display %d, pixel %d, logo %d)\n", all ? "yes" : "NO", !!theme.mono, !!theme.monoBold,
 		             !!theme.display, !!theme.pixel, !!theme.logo);
 		if (!all)
 			rc = 1;

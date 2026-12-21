@@ -35,14 +35,16 @@ public:
 	bool load (const std::vector<Blob>& fonts, Blob logoPng);
 	~Theme ();
 
-	Gdiplus::PrivateFontCollection collection;
-	std::unique_ptr<Gdiplus::FontFamily> mono, display, pixel; // null = fall back to Consolas / Segoe UI
+	// One collection per font file: GDI+ keeps only the first family added from memory to a collection.
+	std::vector<std::unique_ptr<Gdiplus::PrivateFontCollection>> collections;
+	std::unique_ptr<Gdiplus::FontFamily> mono, monoBold, display, pixel; // null = fall back to Consolas / Segoe UI
 	std::unique_ptr<Gdiplus::Bitmap> logo;
 	IStream* logoStream = nullptr;
 	std::wstring report; // what loading found, for the test program
 
 	// Families with fallbacks.
 	const Gdiplus::FontFamily& monoFamily () const;
+	const Gdiplus::FontFamily& monoBoldFamily () const; // use with FontStyleBold
 	const Gdiplus::FontFamily& displayFamily () const;
 	const Gdiplus::FontFamily& pixelFamily () const;
 
