@@ -1,5 +1,5 @@
 # Nabbit Streamtap: a VST3 plugin that lets Discord (Go Live) or OBS hear your DAW while it uses ASIO.
-# Lives in the Nabbit repository and takes Nabbit's fonts and logo from ../src/assets.
+# Uses Nabbit's fonts and logo, kept in assets/.
 cmake_minimum_required(VERSION 3.25)
 
 project(NabbitStreamtap VERSION 1.0.0 LANGUAGES C CXX)
@@ -11,12 +11,12 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-# Nabbit's assets (fonts: SIL Open Font License; logo).
-set(NABBIT_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/../src/assets" CACHE PATH "Nabbit's src/assets folder")
+# Nabbit's fonts (SIL Open Font License) and logo, copied from Nabbit's src/assets.
+set(NABBIT_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets" CACHE PATH "Folder with icon.png, icon.ico and fonts/")
 set(NABBIT_FONTS "${NABBIT_ASSETS}/fonts")
 foreach(f icon.ico fonts/SpaceMono-Regular.ttf fonts/SpaceMono-Bold.ttf fonts/Michroma-Regular.ttf fonts/Silkscreen-Regular.ttf icon.png)
     if(NOT EXISTS "${NABBIT_ASSETS}/${f}")
-        message(FATAL_ERROR "Missing ${NABBIT_ASSETS}/${f}. Build from inside the Nabbit repository, or set NABBIT_ASSETS.")
+        message(FATAL_ERROR "Missing ${NABBIT_ASSETS}/${f}.")
     endif()
 endforeach()
 
@@ -31,7 +31,7 @@ set(SMTG_USE_STATIC_CRT ON CACHE BOOL "" FORCE) # users need no Visual C++ runti
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # The VST3 SDK (MIT licence) is downloaded unless VST3_SDK_ROOT points at a copy, for example the
-# one vsthost uses: -DVST3_SDK_ROOT=../vsthost/vst3sdk
+# one Nabbit's vsthost uses: -DVST3_SDK_ROOT=<Nabbit>/vsthost/vst3sdk
 set(VST3_SDK_ROOT "" CACHE PATH "Existing VST3 SDK folder (empty = download)")
 if(VST3_SDK_ROOT STREQUAL "")
     include(FetchContent)

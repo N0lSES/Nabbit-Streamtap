@@ -1,6 +1,6 @@
 # Nabbit Streamtap
 
-A VST3 plugin for Windows that lets **Discord Go Live** (or OBS) hear your DAW while the DAW uses ASIO.
+Part of [Nabbit](https://github.com/N0lSES/Nabbit). A VST3 plugin for Windows that lets **Discord Go Live** (or OBS) hear your DAW while the DAW uses ASIO.
 
 Put it on your master. Audio passes through unchanged, and as soon as the plugin loads, a copy plays on a
 Windows output device. There's nothing to set up and nothing to press. Its window, drawn in Nabbit's style,
@@ -12,8 +12,8 @@ through Windows from inside the DAW, so Discord treats it as the DAW's own audio
 
 ## Install
 
-1. Download `Nabbit-Streamtap-win64.zip` from the latest build (Actions tab → *streamtap* → newest run →
-   Artifacts) or from Releases.
+1. Download `Nabbit-Streamtap-win64.zip` from the latest build (Actions tab → newest run → Artifacts) or from
+   Releases.
 2. Close your DAW, unzip, and copy the whole `Nabbit Streamtap.vst3` folder to
    `C:\Program Files\Common Files\VST3\`.
 3. In FL Studio: Options → Manage plugins → Find installed plugins. It shows up as **Nabbit Streamtap**.
@@ -61,18 +61,18 @@ device's name on a line without `#`, or the word `default`. Reload the plugin af
 
 ## Build
 
-GitHub builds it on every push that changes `streamtap/` (see `.github/workflows/streamtap.yml`). The run also
-renders the window to PNGs (artifact *Nabbit-Streamtap-screenshots*). A tag such as `streamtap-v1.0.0`
-publishes a release.
+GitHub builds it on every push (see `.github/workflows/build.yml`). The run also
+renders the window to PNGs (artifact *Nabbit-Streamtap-screenshots*). A tag such as `v1.0.0` publishes a
+release.
 
-By hand, from this folder, with Visual Studio 2022 and CMake 3.25 or later:
+By hand, with Visual Studio 2022 and CMake 3.25 or later:
 
     cmake -S . -B b -G "Visual Studio 17 2022" -A x64
     cmake --build b --config Release --target NabbitStreamtap validator ring_test paint_test
 
-CMake downloads the VST3 SDK (MIT licence), or reuses vsthost's copy with `-DVST3_SDK_ROOT=../vsthost/vst3sdk`.
-The fonts (Space Mono, Michroma, Silkscreen; SIL Open Font License) and the logo come from `../src/assets`
-and are built into the plugin.
+CMake downloads the VST3 SDK (MIT licence), or reuses Nabbit vsthost's copy with
+`-DVST3_SDK_ROOT=<Nabbit>/vsthost/vst3sdk`. The fonts (Space Mono, Michroma, Silkscreen; SIL Open Font License,
+see `assets/fonts/OFL-*.txt`) and the logo are Nabbit's, kept in `assets/`, and are built into the plugin.
 
 | File | What it does |
 |---|---|
@@ -85,5 +85,5 @@ and are built into the plugin.
 
 ## License
 
-GPL-3.0-or-later, like the rest of Nabbit (see `../LICENSE`). VST is a registered trademark of Steinberg Media
+GPL-3.0-or-later, like [Nabbit](https://github.com/N0lSES/Nabbit) (see `LICENSE`). VST is a registered trademark of Steinberg Media
 Technologies GmbH.

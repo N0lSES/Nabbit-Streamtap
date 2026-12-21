@@ -1,0 +1,76 @@
+name: build
+
+# Builds Nabbit Streamtap on Windows, tests it, renders screenshots
+# of its window, and packs the plugin. Push a tag like v1.0.0 to publish a release.
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B b -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build b --config Release --target NabbitStreamtap validator ring_test paint_test -- /m /v:m
+
+      - name: Ring buffer tests
+        run: b\bin\Release\ring_test.exe
+
+      - name: VST3 validator
+        run: b\bin\Release\validator.exe -e "b\VST3\Release\Nabbit Streamtap.vst3"
+
+      - name: Render the window
+        run: |
+          mkdir shots
+          b\bin\Release\paint_test.exe assets\fonts assets\icon.png shots 1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          mkdir shots\2x
+          b\bin\Release\paint_test.exe assets\fonts assets\icon.png shots\2x 2
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nabbit-Streamtap-screenshots
+          path: shots
+
+      - name: Package
+        run: |
+          mkdir pkg
+          Copy-Item -Recurse "b\VST3\Release\Nabbit Streamtap.vst3" pkg\
+          Copy-Item README.md pkg\
+          Copy-Item LICENSE pkg\LICENSE.txt
+          mkdir pkg\fonts-licenses
+          Copy-Item assets\fonts\OFL-*.txt pkg\fonts-licenses\
+          Compress-Archive pkg\* Nabbit-Streamtap-win64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nabbit-Streamtap-win64
+          path: Nabbit-Streamtap-win64.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nabbit-Streamtap-win64
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" Nabbit-Streamtap-win64.zip --repo "$GITHUB_REPOSITORY" --title "Nabbit Streamtap ${TAG#v}" --generate-notes
