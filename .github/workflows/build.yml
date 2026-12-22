@@ -1,7 +1,8 @@
 name: build
 
 # Builds Nabbit Streamtap on Windows, tests it, renders screenshots
-# of its window, and packs the plugin. Push a tag like v1.0.0 to publish a release.
+# of its window, and packs the plugin. Push a tag like v1.0.0, or make a
+# release with a new tag on the Releases page, to publish one.
 on:
   push:
     branches: [main, master]
@@ -79,4 +80,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cp shots/2x/live.png Nabbit-Streamtap.png
-          gh release create "$TAG" Nabbit-Streamtap-win64.zip Nabbit-Streamtap.png --repo "$GITHUB_REPOSITORY" --title "Nabbit Streamtap ${TAG#v}" --generate-notes
+          # Made on the Releases page (tag and all): the files are added to it. Only a tag pushed: made here.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" Nabbit-Streamtap-win64.zip Nabbit-Streamtap.png --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" Nabbit-Streamtap-win64.zip Nabbit-Streamtap.png --repo "$GITHUB_REPOSITORY" --title "Nabbit Streamtap ${TAG#v}" --generate-notes
+          fi
