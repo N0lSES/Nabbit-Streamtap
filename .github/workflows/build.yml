@@ -69,8 +69,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Nabbit-Streamtap-win64
+      - uses: actions/download-artifact@v4
+        with:
+          name: Nabbit-Streamtap-screenshots
+          path: shots
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" Nabbit-Streamtap-win64.zip --repo "$GITHUB_REPOSITORY" --title "Nabbit Streamtap ${TAG#v}" --generate-notes
+        run: |
+          cp shots/2x/live.png Nabbit-Streamtap.png
+          gh release create "$TAG" Nabbit-Streamtap-win64.zip Nabbit-Streamtap.png --repo "$GITHUB_REPOSITORY" --title "Nabbit Streamtap ${TAG#v}" --generate-notes

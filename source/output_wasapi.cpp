@@ -7,6 +7,7 @@
 //   3. otherwise the Windows default output.
 // What it is doing is written to %APPDATA%\Nabbit\Streamtap\status.txt.
 // If the device goes away (unplugged, Voicemeeter restarted), it retries every 2 seconds.
+// device.txt is looked at once a second: change it (by hand, or in Nabbit's Apps page) and the sound moves over.
 #include "output.h"
 #include "paths.h"
 
@@ -17,6 +18,7 @@
 #include <functiondiscoverykeys_devpkey.h>
 
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -102,7 +104,7 @@ std::wstring deviceFile ()
 			       "# Or write part of a device name on a line without '#', for example:\r\n"
 			       "#   Voicemeeter AUX Input\r\n"
 			       "# or the word: default\r\n"
-			       "# Changes apply the next time the plugin starts (reload it or restart the DAW).\r\n",
+			       "# Changes apply within a second or two of saving this file.\r\n",
 			      nf);
 			fclose (nf);
 		}
@@ -110,6 +112,16 @@ std::wstring deviceFile ()
 }
 
 namespace {
+
+// When device.txt was last written (0 = it isn't there), to notice a new choice while playing.
+uint64_t deviceFileTime ()
+{
+	const std::wstring path = deviceFile ();
+	WIN32_FILE_ATTRIBUTE_DATA a {};
+	if (path.empty () || !GetFileAttributesExW (path.c_str (), GetFileExInfoStandard, &a))
+		return 0;
+	return ((uint64_t)a.ftLastWriteTime.dwHighDateTime << 32) | a.ftLastWriteTime.dwLowDateTime;
+}
 
 // First line of device.txt that is not empty and does not start with '#'.
 std::string wantedDevice ()
@@ -222,6 +234,16 @@ void Output::run (unsigned sampleRate)
 	while (!quit)
 	{
 		bool played = false;
+		bool moved = false; // device.txt changed: open the new choice right away
+		const uint64_t chosenAt = deviceFileTime (); // before it is read, so no change is missed
+		ULONGLONG nextLook = GetTickCount64 () + 1000;
+		auto choiceChanged = [&] {
+			const ULONGLONG now = GetTickCount64 ();
+			if (now < nextLook)
+				return false;
+			nextLook = now + 1000;
+			return deviceFileTime () != chosenAt;
+		};
 		{
 			Com<IMMDeviceEnumerator> en;
 			Found dev;
@@ -277,6 +299,8 @@ void Output::run (unsigned sampleRate)
 				}
 				while (SUCCEEDED (hr) && !quit)
 				{
+					if ((moved = choiceChanged ()))
+						break;
 					if (WaitForSingleObject (event, 200) != WAIT_OBJECT_0)
 						continue;
 					UINT32 padding = 0;
@@ -295,7 +319,7 @@ void Output::run (unsigned sampleRate)
 				client->Stop ();
 			}
 
-			if (!quit)
+			if (!quit && !moved)
 			{
 				if (!played)
 				{
@@ -319,9 +343,12 @@ void Output::run (unsigned sampleRate)
 			}
 		}
 
-		// Wait 2 seconds before trying again, but react to quit quickly.
-		for (int i = 0; i < 20 && !quit; ++i)
+		// Wait 2 seconds before trying again, but react to quit (or a new choice) quickly.
+		for (int i = 0; i < 20 && !quit && !moved; ++i)
+		{
 			Sleep (100);
+			moved = choiceChanged ();
+		}
 		ring.clear ();
 	}
 

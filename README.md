@@ -12,8 +12,11 @@ through Windows from inside the DAW, so Discord treats it as the DAW's own audio
 
 ## Install
 
-1. Download `Nabbit-Streamtap-win64.zip` from the latest build (Actions tab → newest run → Artifacts) or from
-   Releases.
+**From Nabbit** (0.9 or later): Toolbox → **Apps** → Nabbit Streamtap → Install. It keeps it up to date, too.
+
+**By hand:**
+
+1. Download `Nabbit-Streamtap-win64.zip` from [Releases](https://github.com/N0lSES/Nabbit-Streamtap/releases/latest).
 2. Close your DAW, unzip, and copy the whole `Nabbit Streamtap.vst3` folder to
    `C:\Program Files\Common Files\VST3\`.
 3. In FL Studio: Options → Manage plugins → Find installed plugins. It shows up as **Nabbit Streamtap**.
@@ -47,7 +50,8 @@ You don't have to choose. It picks the first of these that exists:
 3. The Windows default output (you'll hear the DAW twice, slightly delayed).
 
 To force a device, press **DEVICE.TXT** (or open `%APPDATA%\Nabbit\Streamtap\device.txt`) and write part of the
-device's name on a line without `#`, or the word `default`. Reload the plugin afterwards.
+device's name on a line without `#`, or the word `default`. It switches
+over within a second or two. Nabbit's **Apps** page can do this for you, from a list.
 `%APPDATA%\Nabbit\Streamtap\status.txt` keeps the last full status message.
 
 ## Details
