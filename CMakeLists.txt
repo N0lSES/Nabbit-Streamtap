@@ -2,7 +2,7 @@
 # Uses Nabbit's fonts and logo, kept in assets/.
 cmake_minimum_required(VERSION 3.25)
 
-project(NabbitStreamtap VERSION 1.0.0 LANGUAGES C CXX)
+project(NabbitStreamtap VERSION 2.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

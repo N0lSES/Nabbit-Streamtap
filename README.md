@@ -66,8 +66,8 @@ over within a second or two. Nabbit's **Apps** page can do this for you, from a 
 ## Build
 
 GitHub builds it on every push (see `.github/workflows/build.yml`). The run also
-renders the window to PNGs (artifact *Nabbit-Streamtap-screenshots*). A tag such as `v1.0.0` publishes a
-release.
+renders the window to PNGs (artifact *Nabbit-Streamtap-screenshots*). A new version
+number in `CMakeLists.txt`, with its section in `CHANGELOG.md`, is released by itself.
 
 By hand, with Visual Studio 2022 and CMake 3.25 or later:
 

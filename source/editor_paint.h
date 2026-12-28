@@ -68,7 +68,7 @@ struct ViewModel
 	float holdL = 0, holdR = 0;   // peak hold, 0..1
 	double time = 0;              // seconds, drives the animations
 	bool buttonHover = false;
-	const char* version = "1.0.0";
+	const char* version = "2.0.0";
 };
 
 // Draws everything in logical pixels; set a scale transform on g for high-DPI.

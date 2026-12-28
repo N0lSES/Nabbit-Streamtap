@@ -22,7 +22,7 @@
 #include <vector>
 
 #ifndef STREAMTAP_VERSION
-#define STREAMTAP_VERSION "1.0.0"
+#define STREAMTAP_VERSION "2.0.0"
 #endif
 
 using namespace Steinberg;
