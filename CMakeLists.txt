@@ -11,10 +11,10 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-# Nabbit's fonts (SIL Open Font License) and logo, copied from Nabbit's src/assets.
-set(NABBIT_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets" CACHE PATH "Folder with icon.png, icon.ico and fonts/")
+# The letters (IBM VGA, by VileR, CC BY-SA 4.0) and the picture behind them, the same as Nabbit's.
+set(NABBIT_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets" CACHE PATH "Folder with window.png, icon.ico and fonts/")
 set(NABBIT_FONTS "${NABBIT_ASSETS}/fonts")
-foreach(f icon.ico fonts/SpaceMono-Regular.ttf fonts/SpaceMono-Bold.ttf fonts/Michroma-Regular.ttf fonts/Silkscreen-Regular.ttf icon.png)
+foreach(f icon.ico fonts/IBMVGA-Nabbit.ttf window.png)
     if(NOT EXISTS "${NABBIT_ASSETS}/${f}")
         message(FATAL_ERROR "Missing ${NABBIT_ASSETS}/${f}.")
     endif()
@@ -90,7 +90,7 @@ add_executable(ring_test test/ring_test.cpp)
 target_include_directories(ring_test PRIVATE source)
 
 if(WIN32)
-    # Renders the window in each state to PNGs: paint_test <fonts folder> <logo.png> <output folder> [scale]
+    # Renders the window in each state to PNGs: paint_test <fonts folder> <window.png> <output folder> [scale]
     add_executable(paint_test test/paint_test.cpp source/editor_paint.cpp)
     target_include_directories(paint_test PRIVATE source)
     target_compile_definitions(paint_test PRIVATE UNICODE _UNICODE NOMINMAX)

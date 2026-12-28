@@ -75,8 +75,9 @@ By hand, with Visual Studio 2022 and CMake 3.25 or later:
     cmake --build b --config Release --target NabbitStreamtap validator ring_test paint_test
 
 CMake downloads the VST3 SDK (MIT licence), or reuses Nabbit vsthost's copy with
-`-DVST3_SDK_ROOT=<Nabbit>/vsthost/vst3sdk`. The fonts (Space Mono, Michroma, Silkscreen; SIL Open Font License,
-see `assets/fonts/OFL-*.txt`) and the logo are Nabbit's, kept in `assets/`, and are built into the plugin.
+`-DVST3_SDK_ROOT=<Nabbit>/vsthost/vst3sdk`. The letters (IBM VGA from The Ultimate Oldschool
+PC Font Pack by VileR, CC BY-SA 4.0, see `assets/fonts/IBMVGA-LICENSE.txt`) and the picture behind them are Nabbit's, kept in `assets/`,
+and are built into the plugin.
 
 | File | What it does |
 |---|---|

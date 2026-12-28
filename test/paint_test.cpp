@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Renders the plugin window in each state to PNG files, to check the drawing without a DAW.
-// Usage: paint_test <fonts folder> <logo.png> <output folder> [scale]
+// Usage: paint_test <fonts folder> <window.png> <output folder> [scale]
 #include "editor_paint.h"
 
 #include <cstdio>
@@ -38,7 +38,7 @@ int wmain (int argc, wchar_t** argv)
 {
 	if (argc < 4)
 	{
-		std::printf ("usage: paint_test <fonts folder> <logo.png> <output folder> [scale]\n");
+		std::printf ("usage: paint_test <fonts folder> <window.png> <output folder> [scale]\n");
 		return 2;
 	}
 	const std::wstring fonts = argv[1], out = argv[3];
@@ -50,7 +50,7 @@ int wmain (int argc, wchar_t** argv)
 	int rc = 0;
 	{
 		std::vector<std::vector<char>> data;
-		for (const wchar_t* f : {L"SpaceMono-Regular.ttf", L"SpaceMono-Bold.ttf", L"Michroma-Regular.ttf", L"Silkscreen-Regular.ttf"})
+		for (const wchar_t* f : {L"IBMVGA-Nabbit.ttf"})
 			data.push_back (readFile (fonts + L"\\" + f));
 		const std::vector<char> logo = readFile (argv[2]);
 		std::vector<Theme::Blob> blobs;
@@ -62,8 +62,7 @@ int wmain (int argc, wchar_t** argv)
 		for (size_t i = 0; i < data.size (); ++i)
 			std::printf ("font file %zu: %zu bytes\n", i, data[i].size ());
 		std::printf ("%ls", theme.report.c_str ());
-		std::printf ("fonts and logo loaded: %s (mono %d, bold %d, display %d, pixel %d, logo %d)\n", all ? "yes" : "NO", !!theme.mono, !!theme.monoBold,
-		             !!theme.display, !!theme.pixel, !!theme.logo);
+		std::printf ("letters and picture loaded: %s (%d, %d)\n", all ? "yes" : "NO", !!theme.letters, !!theme.picture);
 		if (!all)
 			rc = 1;
 
@@ -98,7 +97,7 @@ int wmain (int argc, wchar_t** argv)
 		ViewModel none;
 		none.state = ViewState::NoDevice;
 		none.device = "Voicemeeter Input";
-		none.note = "No output device named \"Voicemeeter AUX\" (from device.txt) is connected.";
+		none.note = "\"Voicemeeter AUX\" (from device.txt) isn't connected.";
 		cases.push_back ({L"nodevice", none});
 
 		ViewModel off;

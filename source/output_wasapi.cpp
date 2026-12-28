@@ -201,7 +201,7 @@ bool findDevice (IMMDeviceEnumerator* en, std::string& why, Found& out)
 	{
 		if (findByName (en, wanted, out))
 			return true;
-		why = "No output device named \"" + wanted + "\" (from device.txt) is connected.";
+		why = "\"" + wanted + "\" (from device.txt) isn't connected.";
 		return false;
 	}
 	if (!useDefault)

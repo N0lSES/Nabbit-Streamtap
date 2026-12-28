@@ -52,9 +52,7 @@ Theme* theme ()
 		Gdiplus::GdiplusStartupInput in;
 		Gdiplus::GdiplusStartup (&gdiplusToken, &in, nullptr);
 		sharedTheme = new Theme;
-		sharedTheme->load ({resourceBlob (IDR_FONT_MONO), resourceBlob (IDR_FONT_MONO_BOLD), resourceBlob (IDR_FONT_DISPLAY),
-		                    resourceBlob (IDR_FONT_PIXEL)},
-		                   resourceBlob (IDR_LOGO));
+		sharedTheme->load ({resourceBlob (IDR_FONT)}, resourceBlob (IDR_PICTURE));
 	}
 	return sharedTheme;
 }

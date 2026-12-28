@@ -22,7 +22,7 @@ namespace streamtap {
 constexpr int kViewWidth = 460;
 constexpr int kViewHeight = 300;
 
-// Fonts and the logo, loaded once from memory (the plugin's resources, or files in the test).
+// The letters and the picture behind them, loaded once from memory (the plugin's resources, or files in the test).
 class Theme
 {
 public:
@@ -31,25 +31,21 @@ public:
 		const void* data;
 		size_t size;
 	};
-	// fonts: Space Mono Regular, Space Mono Bold, Michroma, Silkscreen. logo: PNG.
-	bool load (const std::vector<Blob>& fonts, Blob logoPng);
+	// fonts: IBM VGA. picture: what's behind everything (assets/window.png).
+	bool load (const std::vector<Blob>& fonts, Blob picturePng);
 	~Theme ();
 
 	// One collection per font file: GDI+ keeps only the first family added from memory to a collection.
 	std::vector<std::unique_ptr<Gdiplus::PrivateFontCollection>> collections;
-	std::unique_ptr<Gdiplus::FontFamily> mono, monoBold, display, pixel; // null = fall back to Consolas / Segoe UI
-	std::unique_ptr<Gdiplus::Bitmap> logo;
-	IStream* logoStream = nullptr;
+	std::unique_ptr<Gdiplus::FontFamily> letters; // null = fall back to Consolas
+	std::unique_ptr<Gdiplus::Bitmap> picture;
+	IStream* pictureStream = nullptr;
 	std::wstring report; // what loading found, for the test program
 
-	// Families with fallbacks.
-	const Gdiplus::FontFamily& monoFamily () const;
-	const Gdiplus::FontFamily& monoBoldFamily () const; // use with FontStyleBold
-	const Gdiplus::FontFamily& displayFamily () const;
-	const Gdiplus::FontFamily& pixelFamily () const;
+	const Gdiplus::FontFamily& family () const;
 
 private:
-	std::unique_ptr<Gdiplus::FontFamily> fallbackMono, fallbackSans;
+	std::unique_ptr<Gdiplus::FontFamily> fallback;
 };
 
 enum class ViewState
@@ -78,7 +74,7 @@ struct ViewModel
 // Draws everything in logical pixels; set a scale transform on g for high-DPI.
 void paint (Gdiplus::Graphics& g, const Theme& theme, const ViewModel& m);
 
-// Where the "DEVICE.TXT" button is, in logical pixels.
+// Where the "device.txt" button is, in logical pixels.
 Gdiplus::RectF buttonRect ();
 
 // Meter scale: decibels from -60 to 0 mapped to 0..1.

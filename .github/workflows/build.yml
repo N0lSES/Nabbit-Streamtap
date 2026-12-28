@@ -34,10 +34,10 @@ jobs:
       - name: Render the window
         run: |
           mkdir shots
-          b\bin\Release\paint_test.exe assets\fonts assets\icon.png shots 1
+          b\bin\Release\paint_test.exe assets\fonts assets\window.png shots 1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           mkdir shots\2x
-          b\bin\Release\paint_test.exe assets\fonts assets\icon.png shots\2x 2
+          b\bin\Release\paint_test.exe assets\fonts assets\window.png shots\2x 2
           exit $LASTEXITCODE
 
       - uses: actions/upload-artifact@v4
@@ -52,7 +52,7 @@ jobs:
           Copy-Item README.md pkg\
           Copy-Item LICENSE pkg\LICENSE.txt
           mkdir pkg\fonts-licenses
-          Copy-Item assets\fonts\OFL-*.txt pkg\fonts-licenses\
+          Copy-Item assets\fonts\IBMVGA-LICENSE.txt pkg\fonts-licenses\
           Compress-Archive pkg\* Nabbit-Streamtap-win64.zip
 
       - uses: actions/upload-artifact@v4
